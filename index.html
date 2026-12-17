@@ -27,6 +27,21 @@ h1{color:#ff8bc9;font-size:27px;line-height:1.35;margin-top:25px}
 
 #passwordScreen{display:none}
 
+.sec-badge{
+ display:inline-block;padding:6px 14px;margin-bottom:10px;
+ border:1px solid #5fd3a0;border-radius:20px;
+ background:#0f2a22;color:#7ef0bd;
+ font-size:12px;font-weight:bold;letter-spacing:1.5px;
+}
+.sec-question{
+ margin:18px auto 5px;padding:14px;max-width:340px;
+ background:#281326;border:1px dashed #a43e78;border-radius:14px;
+}
+.sec-question small{color:#a98ba0;font-size:11px;letter-spacing:1.5px}
+.sec-question h3{margin:8px 0 0;color:#ffd1e8}
+.sec-note{color:#a98ba0;font-size:11px;margin:5px 0 0}
+.password-error.ok{color:#7ef0bd}
+
 .password-input{
  display:block;width:90%;max-width:300px;padding:16px;
  margin:20px auto;border:1px solid #a43e78;border-radius:12px;
@@ -152,19 +167,24 @@ button{
 
 <!-- 2) AYAK SORUSU -->
 <div id="passwordScreen">
- <div class="heart">🔒</div>
- <div class="home-title">Özel Teste Giriş</div>
+ <div class="heart">🛡️</div>
+ <div class="sec-badge">GÜVENLİK DOĞRULAMASI</div>
+ <div class="home-title">Kimlik Kontrolü</div>
  <p class="home-text">
-  Özel teste erişebilmek için Doruk hakkında
-  küçük bir soruyu doğru cevaplamalısın.
+  Robot olmadığını ve gerçekten Öykü olduğunu
+  kanıtlaman gerekiyor. Lütfen güvenlik sorusunu yanıtla.
  </p>
- <h3>Doruk'un fetişi nedir?</h3>
+ <div class="sec-question">
+  <small>GÜVENLİK SORUSU</small>
+  <h3>Doruk'un fetişi nedir?</h3>
+ </div>
  <input id="passwordAnswer" class="password-input" type="text"
   placeholder="Cevabını yaz..." autocomplete="off">
- <button type="button" class="start-button" onclick="checkPassword()">
-  🔓 CEVABI GÖNDER
+ <button type="button" id="verifyBtn" class="start-button" onclick="checkPassword()">
+  🔐 DOĞRULA
  </button>
  <p id="passwordError" class="password-error"></p>
+ <p class="sec-note">🔒 Bağlantı şifreli • Oturum #<span id="sessionId"></span></p>
 </div>
 
 <!-- 3) GİRİŞ -->
@@ -241,17 +261,40 @@ document.getElementById("codeInput").addEventListener("keydown",function(event){
 
 /* ŞİFRE (AYAK SORUSU) KONTROLÜ */
 
+document.getElementById("sessionId").innerText =
+ Math.floor(100000 + Math.random() * 900000);
+
+let verifying = false;
+
 function checkPassword(){
+ if(verifying) return;
+
  const answer = document.getElementById("passwordAnswer")
   .value.trim().toLocaleLowerCase("tr-TR");
+ const error = document.getElementById("passwordError");
+ const btn = document.getElementById("verifyBtn");
 
- if(answer === "ayak"){
-  document.getElementById("passwordScreen").style.display = "none";
-  document.getElementById("home").style.display = "block";
- }else{
-  document.getElementById("passwordError").innerText =
-   "❌ Yanlış cevap! Tekrar dene.";
- }
+ error.className = "password-error";
+ error.innerText = "";
+ verifying = true;
+ btn.innerText = "⏳ Doğrulanıyor...";
+
+ setTimeout(function(){
+  if(answer === "ayak"){
+   error.className = "password-error ok";
+   error.innerText = "✅ Kimlik doğrulandı! Hoş geldin Öykü.";
+
+   setTimeout(function(){
+    document.getElementById("passwordScreen").style.display = "none";
+    document.getElementById("home").style.display = "block";
+    verifying = false;
+   },900);
+  }else{
+   error.innerText = "🚫 Doğrulama başarısız! Robot olabilirsin, tekrar dene.";
+   btn.innerText = "🔐 DOĞRULA";
+   verifying = false;
+  }
+ },1100);
 }
 
 document.getElementById("passwordAnswer").addEventListener("keydown",function(event){
